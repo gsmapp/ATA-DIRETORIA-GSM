@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXUS ATA //Diretoria</title>
+  <title>NEXUS ATA // Governança & Atas de Diretoria</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -304,7 +304,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-mono text-xs uppercase tracking-widest text-clockwork font-bold">GOVERNANCE OS</span>
-                <span class="surface-elevated px-1.5 py-0.5 text-[10px] font-mono bg-graphite-800 border border-graphite-600 rounded text-steel-400">v2.8</span>
+                <span class="surface-elevated px-1.5 py-0.5 text-[10px] font-mono bg-graphite-800 border border-graphite-600 rounded text-steel-400">v2.9</span>
               </div>
               <h1 class="text-heading text-base sm:text-lg font-extrabold tracking-tight text-white group-hover:text-clockwork transition">NEXUS <span class="text-clockwork">ATA</span> // DIRETORIA</h1>
             </div>
@@ -341,9 +341,7 @@
 
           <!-- Botão Claro / Escuro -->
           <button type="button" onclick="toggleTheme()" id="btn-theme-toggle" class="surface-card p-2 rounded-xl bg-graphite-800 hover:bg-graphite-700 text-clockwork border border-graphite-700 transition" title="Alternar tema claro / escuro" aria-label="Alternar tema claro ou escuro">
-            <!-- Ícone Sol (mostrado no modo escuro) -->
             <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-            <!-- Ícone Lua (mostrado no modo claro) -->
             <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
           </button>
         </div>
@@ -362,7 +360,7 @@
         <div>
           <span class="font-mono text-xs uppercase tracking-wider text-clockwork font-semibold">INÍCIO // ORDENADO POR DATA DE CRIAÇÃO</span>
           <h2 class="text-heading text-lg font-bold text-white">Atas Registradas</h2>
-          <p class="text-muted-theme text-xs text-steel-400 mt-0.5">Visualização cronológica por data e hora de criação. Salve na nuvem via Supabase ou faça backup local em JSON.</p>
+          <p class="text-muted-theme text-xs text-steel-400 mt-0.5">Visualização cronológica por data e hora de criação. Importações e salvamentos sincronizam com o Supabase.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="toggleCreationOrder()" id="btn-sort-order" class="surface-elevated px-3.5 py-2 rounded-xl text-xs font-semibold bg-graphite-900 hover:bg-graphite-700 text-steel-300 border border-graphite-600 transition flex items-center gap-1.5">
@@ -886,7 +884,6 @@
         updated_at: record.updatedAt || new Date().toISOString()
       };
 
-      // Tenta localizar pelo payload->>id
       const { data: existing } = await supabaseClient
         .from('atas')
         .select('id')
@@ -1835,7 +1832,7 @@
       const history = getSavedHistory();
       const payload = {
         app: 'NEXUS_ATA_GOVERNANCE',
-        version: '2.8',
+        version: '2.9',
         exportedAt: new Date().toISOString(),
         records: history
       };
@@ -1857,7 +1854,7 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : null);
@@ -1865,21 +1862,36 @@
 
           const current = getSavedHistory();
           const existingIds = new Set(current.map(i => i.id));
-          let addedCount = 0;
+          const importedRecords = [];
 
-          incoming.forEach(raw => {
+          for (const raw of incoming) {
             if (raw && typeof raw === 'object') {
               const rec = normalizeMinutes(raw);
               if (!rec.id || existingIds.has(rec.id)) rec.id = uid();
               existingIds.add(rec.id);
               current.unshift(rec);
-              addedCount++;
+              importedRecords.push(rec);
             }
-          });
+          }
 
           setSavedHistory(current);
           renderHistory();
-          showToast(`${addedCount} ata(s) importada(s)!`, 'success');
+
+          // Envia as atas importadas para o Supabase para não serem perdidas na sincronização
+          if (supabaseClient && supabaseUser && importedRecords.length > 0) {
+            let syncedCount = 0;
+            for (const rec of importedRecords) {
+              try {
+                await upsertMinutesToSupabase(rec);
+                syncedCount++;
+              } catch (syncErr) {
+                console.error('Erro ao enviar ata importada ao Supabase:', syncErr);
+              }
+            }
+            showToast(`${importedRecords.length} ata(s) importada(s) e ${syncedCount} enviada(s) ao Supabase!`, 'success');
+          } else {
+            showToast(`${importedRecords.length} ata(s) importada(s) localmente!`, 'success');
+          }
         } catch (err) {
           console.error(err);
           showToast('Não foi possível importar o arquivo JSON.', 'error');
