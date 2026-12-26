@@ -4,6 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS ATA // Governança & Atas de Diretoria</title>
+  <meta name="theme-color" content="#FF5500" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEXUS ATA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -214,49 +223,37 @@
     </div>
   </div>
 
-  <!-- Modal Supabase: Configuração & Cadastro/Login por E-mail e Senha -->
+  <!-- Modal Supabase: Acesso por E-mail e Senha (URL e Chave já embutidas no código) -->
   <div id="auth-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="surface-card bg-graphite-800 border border-graphite-600 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+    <div class="surface-card bg-graphite-800 border border-graphite-600 rounded-2xl max-w-md w-full p-6 shadow-2xl my-8">
       <div class="flex items-center justify-between border-b border-graphite-700 pb-3 mb-4">
         <div>
-          <span class="font-mono text-[10px] uppercase tracking-widest text-clockwork font-bold">CLOUD & AUTH</span>
-          <h3 class="text-heading text-lg font-bold text-white">Supabase // Conta & Conexão</h3>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-clockwork font-bold">ACESSO &amp; SINCRONIZAÇÃO</span>
+          <h3 class="text-heading text-lg font-bold text-white">Conta Supabase</h3>
         </div>
         <button type="button" onclick="closeAuthModal()" class="p-1.5 rounded-lg text-steel-400 hover:text-white hover:bg-graphite-700 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <!-- Credenciais do Projeto Supabase -->
-      <div class="surface-elevated bg-graphite-900/90 border border-graphite-700 rounded-xl p-3.5 mb-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[11px] uppercase text-steel-400 font-semibold">Credenciais do Projeto Supabase</span>
-          <span id="sb-conn-status" class="font-mono text-[10px] px-2 py-0.5 rounded bg-graphite-800 text-steel-400 border border-graphite-700">Não configurado</span>
+      <!-- Status da Conexão Embutida -->
+      <div class="surface-elevated bg-graphite-900/90 border border-graphite-700 rounded-xl px-3.5 py-2.5 mb-4 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="font-mono text-[11px] text-steel-400 truncate">Servidor embutido ativo</span>
         </div>
-        <div>
-          <label class="block text-[11px] font-mono text-steel-400 mb-1">Project URL</label>
-          <input type="url" id="sb-url-input" placeholder="https://seu-projeto.supabase.co" class="tech-input w-full rounded-lg px-3 py-1.5 text-xs font-mono" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-mono text-steel-400 mb-1">Anon Public Key</label>
-          <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="tech-input w-full rounded-lg px-3 py-1.5 text-xs font-mono" />
-        </div>
-        <div class="flex justify-end">
-          <button type="button" onclick="saveSupabaseConfig()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-graphite-700 hover:bg-graphite-600 text-white transition">
-            Salvar Conexão
-          </button>
-        </div>
+        <span id="sb-conn-status" class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40 shrink-0">Conectado</span>
       </div>
 
       <!-- Sessão Atual ou Formulário Login / Cadastro -->
-      <div id="sb-session-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 mb-4">
+      <div id="sb-session-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-4 mb-2">
         <p class="text-xs font-mono uppercase text-emerald-400 font-bold mb-1">Sessão Ativa</p>
-        <p id="sb-user-email" class="text-heading text-sm font-semibold text-white mb-3"></p>
+        <p id="sb-user-email" class="text-heading text-sm font-semibold text-white mb-3 break-all"></p>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="syncFromSupabase(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-clockwork hover:bg-clockwork-hover text-white transition">
+          <button type="button" onclick="syncFromSupabase(true)" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-clockwork hover:bg-clockwork-hover text-white transition">
             Sincronizar Atas Agora
           </button>
-          <button type="button" onclick="signOutSupabase()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-graphite-700 hover:bg-graphite-600 text-steel-300 transition">
+          <button type="button" onclick="signOutSupabase()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-graphite-700 hover:bg-graphite-600 text-steel-300 transition">
             Sair da Conta
           </button>
         </div>
@@ -275,11 +272,11 @@
         <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-mono uppercase text-steel-400 mb-1">E-mail</label>
-            <input type="email" id="auth-email" required placeholder="diretoria@empresa.com.br" class="tech-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            <input type="email" id="auth-email" required autocomplete="email" placeholder="diretoria@empresa.com.br" class="tech-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-mono uppercase text-steel-400 mb-1">Senha</label>
-            <input type="password" id="auth-password" required minlength="6" placeholder="Mínimo 6 caracteres" class="tech-input w-full rounded-xl px-3.5 py-2 text-sm" />
+            <input type="password" id="auth-password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="tech-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
           </div>
           <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl text-sm font-bold bg-clockwork hover:bg-clockwork-hover text-white shadow-lg shadow-clockwork/25 transition">
             Entrar na Conta
@@ -304,7 +301,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-mono text-xs uppercase tracking-widest text-clockwork font-bold">GOVERNANCE OS</span>
-                <span class="surface-elevated px-1.5 py-0.5 text-[10px] font-mono bg-graphite-800 border border-graphite-600 rounded text-steel-400">v2.9</span>
+                <span class="surface-elevated px-1.5 py-0.5 text-[10px] font-mono bg-graphite-800 border border-graphite-600 rounded text-steel-400">v3.0</span>
               </div>
               <h1 class="text-heading text-base sm:text-lg font-extrabold tracking-tight text-white group-hover:text-clockwork transition">NEXUS <span class="text-clockwork">ATA</span> // DIRETORIA</h1>
             </div>
@@ -333,10 +330,16 @@
             </button>
           </nav>
 
-          <!-- Botão Supabase / Conta -->
-          <button type="button" onclick="openAuthModal()" id="btn-supabase-account" class="surface-card px-3 py-2 rounded-xl text-xs font-semibold bg-graphite-800 hover:bg-graphite-700 text-steel-300 border border-graphite-700 transition flex items-center gap-1.5" title="Configurar Supabase e Entrar/Cadastrar">
-            <span id="sb-header-dot" class="w-2 h-2 rounded-full bg-steel-500"></span>
-            <span id="sb-header-label">Supabase</span>
+          <!-- Botão Instalar PWA -->
+          <button type="button" id="btn-install-pwa" onclick="promptInstallPWA()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-clockwork hover:bg-clockwork-hover text-white shadow-md shadow-clockwork/25 transition flex items-center gap-1.5" title="Instalar aplicativo no dispositivo">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Instalar</span>
+          </button>
+
+          <!-- Botão Conta / Entrar -->
+          <button type="button" onclick="openAuthModal()" id="btn-supabase-account" class="surface-card px-3 py-2 rounded-xl text-xs font-semibold bg-graphite-800 hover:bg-graphite-700 text-steel-300 border border-graphite-700 transition flex items-center gap-1.5" title="Acessar conta Supabase (e-mail e senha)">
+            <span id="sb-header-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sb-header-label">Entrar</span>
           </button>
 
           <!-- Botão Claro / Escuro -->
@@ -600,17 +603,16 @@
 
   <script>
     // =========================================================================
-    // CONSTANTES E ESTADO GLOBAL
+    // CONSTANTES E ESTADO GLOBAL (SUPABASE EMBUTIDO)
     // =========================================================================
     const STORAGE_KEY_HISTORY = 'nexus_ata_history_v1';
     const STORAGE_KEY_DRAFT = 'nexus_ata_current_draft_v1';
     const STORAGE_KEY_THEME = 'nexus_ata_theme_v1';
     const STORAGE_KEY_SORT = 'nexus_ata_sort_desc_v1';
-    const STORAGE_KEY_SB_CFG = 'nexus_ata_supabase_cfg_v1';
 
-    // Opcional: preencha aqui se quiser fixar URL e Anon Key no código
-    const DEFAULT_SUPABASE_URL = '';
-    const DEFAULT_SUPABASE_ANON_KEY = '';
+    // Credenciais do Supabase fixadas diretamente no código para não perder a conexão
+    const SUPABASE_URL = 'https://czwzvwgucejyuqmazddx.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_4_UL2ze8jjSTYkR--Shxgg_MrH6GXdP';
 
     let supabaseClient = null;
     let supabaseUser = null;
@@ -706,41 +708,17 @@
     }
 
     // =========================================================================
-    // SUPABASE: CONFIGURAÇÃO, CADASTRO/LOGIN POR E-MAIL/SENHA E SINCRONIZAÇÃO
+    // SUPABASE: CONEXÃO EMBUTIDA, LOGIN / CADASTRO E SINCRONIZAÇÃO
     // =========================================================================
-    function getSupabaseConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SB_CFG);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          url: (parsed.url || DEFAULT_SUPABASE_URL || '').trim(),
-          anonKey: (parsed.anonKey || DEFAULT_SUPABASE_ANON_KEY || '').trim()
-        };
-      } catch (e) {
-        return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
-      }
-    }
-
-    function saveSupabaseConfig() {
-      const url = document.getElementById('sb-url-input').value.trim();
-      const anonKey = document.getElementById('sb-key-input').value.trim();
-      try {
-        localStorage.setItem(STORAGE_KEY_SB_CFG, JSON.stringify({ url, anonKey }));
-      } catch (e) {}
-      initSupabase();
-      showToast('Configuração do Supabase salva.', 'success');
-    }
-
     async function initSupabase() {
-      const cfg = getSupabaseConfig();
       const statusBadge = document.getElementById('sb-conn-status');
       const dot = document.getElementById('sb-header-dot');
 
-      if (!cfg.url || !cfg.anonKey || typeof window.supabase === 'undefined') {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY || typeof window.supabase === 'undefined') {
         supabaseClient = null;
         supabaseUser = null;
         if (statusBadge) {
-          statusBadge.textContent = 'Não configurado';
+          statusBadge.textContent = 'Offline';
           statusBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-graphite-800 text-steel-400 border border-graphite-700';
         }
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-steel-500';
@@ -748,19 +726,30 @@
         return;
       }
 
-      supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+
       if (statusBadge) {
         statusBadge.textContent = 'Conectado';
         statusBadge.className = 'font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40';
       }
       if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
 
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      supabaseUser = session ? session.user : null;
-      updateAuthUI();
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        supabaseUser = session ? session.user : null;
+        updateAuthUI();
 
-      if (supabaseUser) {
-        await syncFromSupabase(false);
+        if (supabaseUser) {
+          await syncFromSupabase(false);
+        }
+      } catch (e) {
+        console.warn('Falha ao restaurar sessão Supabase:', e);
       }
 
       supabaseClient.auth.onAuthStateChange(async (_event, sessionData) => {
@@ -788,19 +777,19 @@
       } else {
         sessionBox.classList.add('hidden');
         authForms.classList.remove('hidden');
-        headerLabel.textContent = 'Supabase';
+        headerLabel.textContent = 'Entrar';
         if (dot && supabaseClient) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
       }
     }
 
     function openAuthModal() {
-      const cfg = getSupabaseConfig();
-      document.getElementById('sb-url-input').value = cfg.url;
-      document.getElementById('sb-key-input').value = cfg.anonKey;
       updateAuthUI();
       const modal = document.getElementById('auth-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      if (!supabaseUser) {
+        setTimeout(() => document.getElementById('auth-email').focus(), 50);
+      }
     }
 
     function closeAuthModal() {
@@ -829,7 +818,7 @@
     async function handleAuthSubmit(event) {
       event.preventDefault();
       if (!supabaseClient) {
-        showToast('Informe a Project URL e a Anon Public Key do Supabase primeiro.', 'warning');
+        showToast('Biblioteca do Supabase indisponível no momento.', 'error');
         return;
       }
 
@@ -1692,7 +1681,7 @@
           showToast('Salva localmente, mas houve erro ao sincronizar no Supabase.', 'warning');
         }
       } else {
-        showToast('Ata salva no histórico local!', 'success');
+        showToast('Ata salva localmente! Faça login para sincronizar no Supabase.', 'success');
       }
     }
 
@@ -1708,7 +1697,7 @@
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
             </div>
             <h3 class="text-heading text-base font-bold text-white mb-1">Nenhuma ata cadastrada ainda</h3>
-            <p class="text-muted-theme text-xs text-steel-400 max-w-md mx-auto mb-4">Crie uma ata na aba "Nova Ata / Editor" ou conecte sua conta Supabase para carregar atas existentes.</p>
+            <p class="text-muted-theme text-xs text-steel-400 max-w-md mx-auto mb-4">Crie uma ata na aba "Nova Ata / Editor" ou clique em "Entrar" para sincronizar suas atas do Supabase.</p>
             <button onclick="switchTab('editor')" class="px-4 py-2 rounded-xl text-xs font-bold bg-clockwork hover:bg-clockwork-hover text-white transition">
               Criar Nova Ata
             </button>
@@ -1832,7 +1821,7 @@
       const history = getSavedHistory();
       const payload = {
         app: 'NEXUS_ATA_GOVERNANCE',
-        version: '2.9',
+        version: '3.0',
         exportedAt: new Date().toISOString(),
         records: history
       };
@@ -1975,6 +1964,45 @@
     function escapeAttr(str) {
       return escapeHTML(str).replace(/\n/g, ' ');
     }
+  </script>
+
+  <!-- Registro do Service Worker & Instalação PWA -->
+  <script>
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registrado:', reg.scope))
+          .catch(err => console.warn('Falha ao registrar Service Worker:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function promptInstallPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        const btn = document.getElementById('btn-install-pwa');
+        if (btn) btn.classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    window.addEventListener('appinstalled', () => {
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.add('hidden');
+      if (typeof showToast === 'function') {
+        showToast('Aplicativo instalado com sucesso!', 'success');
+      }
+    });
   </script>
 </body>
 </html>

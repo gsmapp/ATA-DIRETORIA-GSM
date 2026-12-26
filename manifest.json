@@ -1,0 +1,26 @@
+{
+  "name": "NEXUS ATA // Governança & Atas de Diretoria",
+  "short_name": "NEXUS ATA",
+  "description": "Sistema de governança corporativa para criação, sincronização no Supabase e exportação em PDF de Atas de Diretoria.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0C0E",
+  "theme_color": "#FF5500",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
